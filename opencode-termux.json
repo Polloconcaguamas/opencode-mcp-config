@@ -39,7 +39,11 @@
     },
     "google-tasks": {
       "type": "local",
-      "command": ["npx", "-y", "@alvincrave/gtasks-mcp"],
+      "command": ["node", "$DIR/google-tasks-mcp/index.js"],
+      "environment": {
+        "GOOGLE_OAUTH_CREDENTIALS": "YOUR_GCP_OAUTH_KEYS_PATH",
+        "GOOGLE_TOKENS_PATH": "YOUR_GOOGLE_TOKENS_PATH"
+      },
       "enabled": true
     }
   }
