@@ -1,7 +1,6 @@
 const { google } = require('googleapis');
 const fs = require('fs');
 const path = require('path');
-const readline = require('readline');
 
 // Load OAuth credentials from file
 const credentialsPath = process.env.GOOGLE_OAUTH_CREDENTIALS || path.join(process.env.HOME, 'ai/gcp-oauth.keys.json');
@@ -26,147 +25,179 @@ oauth2Client.setCredentials({
 });
 
 // Create Tasks API client
-const tasks = google.tasks({ version: 'v1', auth: oauth2Client });
+const tasksApi = google.tasks({ version: 'v1', auth: oauth2Client });
 
-// MCP Server implementation
-const rl = readline.createInterface({
-  input: process.stdin,
-  output: process.stdout
+// MCP Server implementation - proper stdio without readline
+process.stderr.write('Google Tasks MCP Server running on stdio\n');
+
+// Keep stdin open
+process.stdin.resume();
+process.stdin.setEncoding('utf-8');
+
+let buffer = '';
+
+process.stdin.on('data', async (chunk) => {
+  buffer += chunk;
+  
+  // Process complete JSON lines
+  let newlineIndex;
+  while ((newlineIndex = buffer.indexOf('\n')) !== -1) {
+    const line = buffer.substring(0, newlineIndex).trim();
+    buffer = buffer.substring(newlineIndex + 1);
+    
+    if (line.length === 0) continue;
+    
+    try {
+      const request = JSON.parse(line);
+      await handleRequest(request);
+    } catch (e) {
+      process.stderr.write(`Error parsing: ${e.message}\n`);
+    }
+  }
 });
 
-console.error('Google Tasks MCP Server running on stdio');
+process.stdin.on('end', () => {
+  // Don't exit - keep alive
+  process.stderr.write('stdin ended but keeping alive\n');
+});
 
-rl.on('line', async (line) => {
-  try {
-    const request = JSON.parse(line);
-    
-    if (request.method === 'initialize') {
-      const response = {
-        jsonrpc: '2.0',
-        id: request.id,
-        result: {
-          protocolVersion: '2024-11-05',
-          capabilities: {
-            tools: {}
-          },
-          serverInfo: {
-            name: 'google-tasks-mcp',
-            version: '1.0.0'
-          }
+process.stdin.on('error', (err) => {
+  process.stderr.write(`stdin error: ${err.message}\n`);
+});
+
+async function handleRequest(request) {
+  if (request.method === 'initialize') {
+    const response = {
+      jsonrpc: '2.0',
+      id: request.id,
+      result: {
+        protocolVersion: '2024-11-05',
+        capabilities: {
+          tools: {}
+        },
+        serverInfo: {
+          name: 'google-tasks-mcp',
+          version: '1.0.0'
         }
-      };
-      console.log(JSON.stringify(response));
-    }
-    
-    else if (request.method === 'tools/list') {
-      const response = {
-        jsonrpc: '2.0',
-        id: request.id,
-        result: {
-          tools: [
-            {
-              name: 'list_task_lists',
-              description: 'List all task lists',
-              inputSchema: {
-                type: 'object',
-                properties: {},
-                required: []
-              }
-            },
-            {
-              name: 'list_tasks',
-              description: 'List tasks in a task list',
-              inputSchema: {
-                type: 'object',
-                properties: {
-                  taskListId: {
-                    type: 'string',
-                    description: 'Task list ID (default: @default)'
-                  }
-                },
-                required: []
-              }
-            },
-            {
-              name: 'create_task',
-              description: 'Create a new task',
-              inputSchema: {
-                type: 'object',
-                properties: {
-                  title: {
-                    type: 'string',
-                    description: 'Task title'
-                  },
-                  notes: {
-                    type: 'string',
-                    description: 'Task notes'
-                  },
-                  due: {
-                    type: 'string',
-                    description: 'Due date in ISO format'
-                  },
-                  taskListId: {
-                    type: 'string',
-                    description: 'Task list ID (default: @default)'
-                  }
-                },
-                required: ['title']
-              }
-            },
-            {
-              name: 'complete_task',
-              description: 'Mark a task as completed',
-              inputSchema: {
-                type: 'object',
-                properties: {
-                  taskId: {
-                    type: 'string',
-                    description: 'Task ID'
-                  },
-                  taskListId: {
-                    type: 'string',
-                    description: 'Task list ID (default: @default)'
-                  }
-                },
-                required: ['taskId']
-              }
-            },
-            {
-              name: 'delete_task',
-              description: 'Delete a task',
-              inputSchema: {
-                type: 'object',
-                properties: {
-                  taskId: {
-                    type: 'string',
-                    description: 'Task ID'
-                  },
-                  taskListId: {
-                    type: 'string',
-                    description: 'Task list ID (default: @default)'
-                  }
-                },
-                required: ['taskId']
-              }
+      }
+    };
+    sendResponse(response);
+  }
+  
+  else if (request.method === 'notifications/initialized') {
+    // No response needed for notifications
+  }
+  
+  else if (request.method === 'tools/list') {
+    const response = {
+      jsonrpc: '2.0',
+      id: request.id,
+      result: {
+        tools: [
+          {
+            name: 'list_task_lists',
+            description: 'List all task lists',
+            inputSchema: {
+              type: 'object',
+              properties: {},
+              required: []
             }
-          ]
-        }
-      };
-      console.log(JSON.stringify(response));
-    }
-    
-    else if (request.method === 'tools/call') {
+          },
+          {
+            name: 'list_tasks',
+            description: 'List tasks in a task list',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                taskListId: {
+                  type: 'string',
+                  description: 'Task list ID (default: @default)'
+                }
+              },
+              required: []
+            }
+          },
+          {
+            name: 'create_task',
+            description: 'Create a new task',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                title: {
+                  type: 'string',
+                  description: 'Task title'
+                },
+                notes: {
+                  type: 'string',
+                  description: 'Task notes'
+                },
+                due: {
+                  type: 'string',
+                  description: 'Due date in ISO format (e.g. 2026-06-28T00:00:00Z)'
+                },
+                taskListId: {
+                  type: 'string',
+                  description: 'Task list ID (default: @default)'
+                }
+              },
+              required: ['title']
+            }
+          },
+          {
+            name: 'complete_task',
+            description: 'Mark a task as completed',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                taskId: {
+                  type: 'string',
+                  description: 'Task ID'
+                },
+                taskListId: {
+                  type: 'string',
+                  description: 'Task list ID (default: @default)'
+                }
+              },
+              required: ['taskId']
+            }
+          },
+          {
+            name: 'delete_task',
+            description: 'Delete a task',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                taskId: {
+                  type: 'string',
+                  description: 'Task ID'
+                },
+                taskListId: {
+                  type: 'string',
+                  description: 'Task list ID (default: @default)'
+                }
+              },
+              required: ['taskId']
+            }
+          }
+        ]
+      }
+    };
+    sendResponse(response);
+  }
+  
+  else if (request.method === 'tools/call') {
+    try {
       const { name, arguments: args } = request.params;
       let result;
       
       if (name === 'list_task_lists') {
-        const res = await tasks.tasklists.list();
+        const res = await tasksApi.tasklists.list();
         result = res.data.items || [];
       }
       
       else if (name === 'list_tasks') {
         const taskListId = args.taskListId || '@default';
-        const res = await tasks.tasks.list({ tasklist: taskListId });
+        const res = await tasksApi.tasks.list({ tasklist: taskListId });
         result = res.data.items || [];
       }
       
@@ -174,16 +205,18 @@ rl.on('line', async (line) => {
         const taskListId = args.taskListId || '@default';
         const task = {
           title: args.title,
-          notes: args.notes || '',
-          due: args.due || new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+          notes: args.notes || ''
         };
-        const res = await tasks.tasks.insert({ tasklist: taskListId, requestBody: task });
+        if (args.due) {
+          task.due = args.due;
+        }
+        const res = await tasksApi.tasks.insert({ tasklist: taskListId, requestBody: task });
         result = res.data;
       }
       
       else if (name === 'complete_task') {
         const taskListId = args.taskListId || '@default';
-        const res = await tasks.tasks.patch({
+        const res = await tasksApi.tasks.patch({
           tasklist: taskListId,
           task: args.taskId,
           requestBody: { status: 'completed' }
@@ -193,34 +226,55 @@ rl.on('line', async (line) => {
       
       else if (name === 'delete_task') {
         const taskListId = args.taskListId || '@default';
-        await tasks.tasks.delete({ tasklist: taskListId, task: args.taskId });
-        result = { success: true };
+        await tasksApi.tasks.delete({ tasklist: taskListId, task: args.taskId });
+        result = { success: true, message: 'Task deleted' };
       }
       
-      const response = {
+      sendResponse({
         jsonrpc: '2.0',
         id: request.id,
         result: {
           content: [
             {
               type: 'text',
-              text: JSON.stringify(result, null, 2)
+              text: typeof result === 'string' ? result : JSON.stringify(result, null, 2)
             }
           ]
         }
-      };
-      console.log(JSON.stringify(response));
+      });
+    } catch (error) {
+      sendResponse({
+        jsonrpc: '2.0',
+        id: request.id,
+        result: {
+          content: [
+            {
+              type: 'text',
+              text: `Error: ${error.message}`
+            }
+          ],
+          isError: true
+        }
+      });
     }
-    
-  } catch (error) {
-    const response = {
+  }
+  
+  else {
+    sendResponse({
       jsonrpc: '2.0',
       id: request.id,
       error: {
-        code: -32603,
-        message: error.message
+        code: -32601,
+        message: `Method not found: ${request.method}`
       }
-    };
-    console.log(JSON.stringify(response));
+    });
   }
-});
+}
+
+function sendResponse(response) {
+  const json = JSON.stringify(response) + '\n';
+  process.stdout.write(json);
+}
+
+// Keep process alive
+setInterval(() => {}, 1 << 30);
