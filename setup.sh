@@ -45,36 +45,15 @@ if [ -z "$GITHUB_TOKEN" ]; then
     print_warning "Usando placeholder para GitHub Token"
 fi
 
-# Google Client ID
-read -p "🔑 Google Client ID: " GOOGLE_CLIENT_ID
-if [ -z "$GOOGLE_CLIENT_ID" ]; then
-    GOOGLE_CLIENT_ID="YOUR_GOOGLE_CLIENT_ID"
-    print_warning "Usando placeholder para Google Client ID"
-fi
-
-# Google Client Secret
-read -p "🔑 Google Client Secret: " GOOGLE_CLIENT_SECRET
-if [ -z "$GOOGLE_CLIENT_SECRET" ]; then
-    GOOGLE_CLIENT_SECRET="YOUR_GOOGLE_CLIENT_SECRET"
-    print_warning "Usando placeholder para Google Client Secret"
-fi
-
-# Google Refresh Token
-read -p "🔑 Google Refresh Token: " GOOGLE_REFRESH_TOKEN
-if [ -z "$GOOGLE_REFRESH_TOKEN" ]; then
-    GOOGLE_REFRESH_TOKEN="YOUR_GOOGLE_REFRESH_TOKEN"
-    print_warning "Usando placeholder para Google Refresh Token"
+# Google OAuth Keys Path
+read -p "🔑 Ruta a gcp-oauth.keys.json (deja vacío si no tienes): " GOOGLE_OAUTH_PATH
+if [ -z "$GOOGLE_OAUTH_PATH" ]; then
+    GOOGLE_OAUTH_PATH="YOUR_GCP_OAUTH_KEYS_PATH"
+    print_warning "Usando placeholder para Google OAuth"
 fi
 
 echo ""
 print_info "Generando configuración..."
-
-# Seleccionar template correcto
-if [ "$SYSTEM" = "termux" ]; then
-    TEMPLATE="opencode-termux.json"
-else
-    TEMPLATE="opencode.json"
-fi
 
 # Generar configuración
 cat > "$CONFIG_DIR/opencode.json" << EOF
@@ -113,20 +92,13 @@ cat > "$CONFIG_DIR/opencode.json" << EOF
       "type": "local",
       "command": ["npx", "-y", "@cocal/google-calendar-mcp"],
       "environment": {
-        "GOOGLE_CLIENT_ID": "$GOOGLE_CLIENT_ID",
-        "GOOGLE_CLIENT_SECRET": "$GOOGLE_CLIENT_SECRET",
-        "GOOGLE_REFRESH_TOKEN": "$GOOGLE_REFRESH_TOKEN"
+        "GOOGLE_OAUTH_CREDENTIALS": "$GOOGLE_OAUTH_PATH"
       },
       "enabled": true
     },
     "google-tasks": {
       "type": "local",
-      "command": ["npx", "-y", "@zcaceres/gtasks-mcp"],
-      "environment": {
-        "GOOGLE_CLIENT_ID": "$GOOGLE_CLIENT_ID",
-        "GOOGLE_CLIENT_SECRET": "$GOOGLE_CLIENT_SECRET",
-        "GOOGLE_REFRESH_TOKEN": "$GOOGLE_REFRESH_TOKEN"
-      },
+      "command": ["npx", "-y", "@alvincrave/gtasks-mcp"],
       "enabled": true
     }
   }

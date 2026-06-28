@@ -33,20 +33,13 @@
       "type": "local",
       "command": ["npx", "-y", "@cocal/google-calendar-mcp"],
       "environment": {
-        "GOOGLE_CLIENT_ID": "YOUR_GOOGLE_CLIENT_ID",
-        "GOOGLE_CLIENT_SECRET": "YOUR_GOOGLE_CLIENT_SECRET",
-        "GOOGLE_REFRESH_TOKEN": "YOUR_GOOGLE_REFRESH_TOKEN"
+        "GOOGLE_OAUTH_CREDENTIALS": "YOUR_GCP_OAUTH_KEYS_PATH"
       },
       "enabled": true
     },
     "google-tasks": {
       "type": "local",
-      "command": ["npx", "-y", "@zcaceres/gtasks-mcp"],
-      "environment": {
-        "GOOGLE_CLIENT_ID": "YOUR_GOOGLE_CLIENT_ID",
-        "GOOGLE_CLIENT_SECRET": "YOUR_GOOGLE_CLIENT_SECRET",
-        "GOOGLE_REFRESH_TOKEN": "YOUR_GOOGLE_REFRESH_TOKEN"
-      },
+      "command": ["npx", "-y", "@alvincrave/gtasks-mcp"],
       "enabled": true
     }
   }
