@@ -27,6 +27,14 @@ fi
 
 print_info "Sistema detectado: $SYSTEM"
 
+# Directorio del repo
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Instalar dependencias del MCP de Google Tasks
+print_info "Instalando dependencias de Google Tasks MCP..."
+cd "$DIR/google-tasks-mcp" && npm install --silent 2>/dev/null
+cd "$DIR"
+
 # Crear directorio de configuración
 mkdir -p "$CONFIG_DIR"
 print_status "Directorio de configuración creado"
@@ -98,7 +106,7 @@ cat > "$CONFIG_DIR/opencode.json" << EOF
     },
     "google-tasks": {
       "type": "local",
-      "command": ["npx", "-y", "@alvincrave/gtasks-mcp"],
+      "command": ["node", "$DIR/google-tasks-mcp/index.js"],
       "enabled": true
     }
   }
