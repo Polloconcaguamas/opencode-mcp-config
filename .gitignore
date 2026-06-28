@@ -1,0 +1,19 @@
+# Tokens y credenciales
+.env
+.env.local
+google_tokens.json
+*.token
+
+# Node modules
+node_modules/
+package-lock.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo

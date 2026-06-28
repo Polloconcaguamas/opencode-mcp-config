@@ -1,0 +1,81 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "context7": {
+      "type": "remote",
+      "url": "https://mcp.context7.com/mcp",
+      "enabled": true
+    },
+    "notion": {
+      "type": "remote",
+      "url": "https://mcp.notion.com/mcp",
+      "enabled": true
+    },
+    "github": {
+      "type": "local",
+      "command": ["npx", "-y", "@modelcontextprotocol/server-github"],
+      "environment": {
+        "GITHUB_TOKEN": "YOUR_GITHUB_TOKEN_HERE"
+      },
+      "enabled": true
+    },
+    "filesystem": {
+      "type": "local",
+      "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "/home/manu"],
+      "enabled": true
+    },
+    "memory": {
+      "type": "local",
+      "command": ["npx", "-y", "@modelcontextprotocol/server-memory"],
+      "enabled": true
+    },
+    "anki": {
+      "type": "local",
+      "command": ["npx", "-y", "@ankimcp/anki-mcp-server"],
+      "enabled": true
+    },
+    "summarizer": {
+      "type": "local",
+      "command": ["npx", "-y", "mcp-summarizer"],
+      "enabled": true
+    },
+    "obsidian": {
+      "type": "local",
+      "command": ["npx", "obsidian-mcp", "/home/manu/ObsidianVault"],
+      "environment": {
+        "OBSIDIAN_API_TOKEN": "YOUR_OBSIDIAN_TOKEN_HERE",
+        "OBSIDIAN_API_PORT": "27123"
+      },
+      "enabled": false
+    },
+    "google-calendar": {
+      "type": "local",
+      "command": ["npx", "-y", "@cocal/google-calendar-mcp"],
+      "environment": {
+        "GOOGLE_CLIENT_ID": "YOUR_GOOGLE_CLIENT_ID",
+        "GOOGLE_CLIENT_SECRET": "YOUR_GOOGLE_CLIENT_SECRET",
+        "GOOGLE_REFRESH_TOKEN": "YOUR_GOOGLE_REFRESH_TOKEN"
+      },
+      "enabled": true
+    },
+    "google-tasks": {
+      "type": "local",
+      "command": ["npx", "-y", "@zcaceres/gtasks-mcp"],
+      "environment": {
+        "GOOGLE_CLIENT_ID": "YOUR_GOOGLE_CLIENT_ID",
+        "GOOGLE_CLIENT_SECRET": "YOUR_GOOGLE_CLIENT_SECRET",
+        "GOOGLE_REFRESH_TOKEN": "YOUR_GOOGLE_REFRESH_TOKEN"
+      },
+      "enabled": true
+    },
+    "telegram": {
+      "type": "local",
+      "command": ["npx", "telegram-mcp"],
+      "environment": {
+        "TELEGRAM_BOT_TOKEN": "YOUR_TELEGRAM_BOT_TOKEN",
+        "TELEGRAM_CHAT_ID": "YOUR_TELEGRAM_CHAT_ID"
+      },
+      "enabled": false
+    }
+  }
+}
